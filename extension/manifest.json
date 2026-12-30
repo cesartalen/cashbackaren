@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Visar cashback och poäng för butiken du besöker.",
   "minimum_chrome_version": "120",
-  "permissions": ["tabs"],
+  "permissions": ["tabs", "storage"],
   "background": { "service_worker": "background.mjs", "type": "module" },
   "action": { "default_title": "Cashbackaren", "default_popup": "popup.html" }
 }

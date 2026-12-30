@@ -10,8 +10,16 @@
   a:hover, a:focus-visible { background: color-mix(in srgb, currentColor 10%, transparent); }
   small { grid-column: 1 / -1; opacity: .7; }
   p { margin: 8px; }
+  details { margin: 8px; }
+  label { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  input { width: 80px; font: inherit; }
 </style>
 <ul id="offers"></ul>
 <p id="message" hidden></p>
+<details>
+  <summary>Inställningar</summary>
+  <label>1 SAS-poäng i kr <input id="sasPoint" type="number" min="0" step="any" placeholder="t.ex. 0,1"></label>
+  <label>Klarna, multiplikator <input id="klarnaFactor" type="number" min="0" step="any" placeholder="1"></label>
+</details>
 <script type="module" src="popup.mjs"></script>
 </html>

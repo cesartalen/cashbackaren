@@ -16,6 +16,27 @@ export async function load() {
   return (await fetch(chrome.runtime.getURL("offers.json"))).json();
 }
 
+// sasPoint är kronor per poäng; null betyder att poäng inte räknas om.
+export const DEFAULTS = { sasPoint: null, klarnaFactor: 1 };
+
+export const settings = () => chrome.storage.local.get(DEFAULTS);
+
+// Räknar om erbjudandena enligt inställningarna, bäst först. Poäng per 100 kr
+// blir procent och fasta poäng blir kronor.
+export function convert(offers, { sasPoint, klarnaFactor }) {
+  const order = ["percent", "fixed", "points", "fixed_points"];
+  const scale = (o, kind, factor) => ({ ...o, kind, amount: Math.round(o.amount * factor), original: o });
+  return offers
+    .map((o) => {
+      if (o.source === "klarna" && klarnaFactor !== 1) return scale(o, o.kind, klarnaFactor);
+      if (o.source === "sas" && sasPoint !== null) {
+        return scale(o, o.kind === "points" ? "percent" : "fixed", sasPoint * 100);
+      }
+      return o;
+    })
+    .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.amount - a.amount);
+}
+
 const number = (n) => n.toLocaleString("sv-SE", { maximumFractionDigits: 2 });
 
 export function rate({ kind, amount, up_to }) {

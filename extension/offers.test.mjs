@@ -1,7 +1,7 @@
 // Kör: node --test extension/offers.test.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
-import { badge, find, keys, rate } from "./offers.mjs";
+import { DEFAULTS, badge, convert, find, keys, rate } from "./offers.mjs";
 
 test("nycklar från adresser", () => {
   assert.deepEqual(keys("https://www.cdon.com/x?y=1"), ["cdon"]);
@@ -28,4 +28,21 @@ test("formaterar belopp", () => {
   assert.equal(badge([o("fixed", 5000)]), "kr");
   assert.equal(badge([o("points", 30)]), "p");
   assert.equal(badge([]), "");
+});
+
+test("räknar om SAS-poäng och Klarna", () => {
+  const offers = [
+    { source: "sas", kind: "fixed_points", amount: 100 },
+    { source: "refunder", kind: "percent", amount: 250 },
+    { source: "klarna", kind: "percent", amount: 200 },
+    { source: "sas", kind: "points", amount: 30 },
+  ];
+  const result = (s) => convert(offers, { ...DEFAULTS, ...s }).map((o) => [o.source, rate(o)]);
+  assert.deepEqual(result({}), [
+    ["refunder", "2,5 %"], ["klarna", "2 %"], ["sas", "30 poäng/100 kr"], ["sas", "100 poäng"],
+  ]);
+  assert.deepEqual(result({ sasPoint: 0.1, klarnaFactor: 1.5 }), [
+    ["klarna", "3 %"], ["sas", "3 %"], ["refunder", "2,5 %"], ["sas", "10 kr"],
+  ]);
+  assert.equal(offers[2].amount, 200);
 });
