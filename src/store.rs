@@ -130,6 +130,23 @@ impl Store {
         )?;
         Ok(())
     }
+
+    // Aktuella erbjudanden som JSON, grupperade per butiksnyckel.
+    pub fn export(&self) -> Result<String> {
+        Ok(self.0.query_row(
+            "SELECT json_group_object(merchant, json(offers)) FROM (
+                 SELECT merchant, json_group_array(json_object(
+                     'source', source, 'name', name, 'kind', kind, 'amount', amount,
+                     'up_to', json(iif(up_to, 'true', 'false')), 'url', url, 'updated', scraped_at
+                 ) ORDER BY kind, amount DESC) AS offers
+                 FROM (SELECT DISTINCT o.source, o.merchant, o.name, o.kind, o.amount, o.up_to, o.url, s.scraped_at
+                       FROM offer o JOIN source s ON s.name = o.source WHERE o.amount > 0)
+                 GROUP BY merchant
+             )",
+            [],
+            |row| row.get(0),
+        )?)
+    }
 }
 
 #[cfg(test)]
@@ -272,6 +289,20 @@ mod tests {
         store.replace(&SOURCE, &[offer(750)])?;
         let store = Store::initialize(store.0)?;
         assert_eq!(history(&store), [(500, true), (750, false)]);
+        Ok(())
+    }
+
+    #[test]
+    fn exports_offers_by_merchant() -> Result<()> {
+        let mut store = Store::open(":memory:")?;
+        assert_eq!(store.export()?, "{}");
+        store.replace(&SOURCE, &[offer(500), offer(750), offer(500), offer(0)])?;
+        let json: serde_json::Value = serde_json::from_str(&store.export()?)?;
+        let offers = json["shop"].as_array().unwrap();
+        let amounts: Vec<_> = offers.iter().map(|o| o["amount"].as_i64()).collect();
+        assert_eq!(amounts, [Some(750), Some(500)]);
+        assert_eq!(offers[0]["up_to"], false);
+        assert_eq!(offers[0]["source"], "test");
         Ok(())
     }
 

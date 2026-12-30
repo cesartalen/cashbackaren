@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<title>Cashbackaren</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { width: 300px; margin: 12px; font: 14px system-ui; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  a { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px; border-radius: 6px; color: inherit; text-decoration: none; }
+  a:hover, a:focus-visible { background: color-mix(in srgb, currentColor 10%, transparent); }
+  small { grid-column: 1 / -1; opacity: .7; }
+  p { margin: 8px; }
+</style>
+<ul id="offers"></ul>
+<p id="message" hidden></p>
+<script type="module" src="popup.mjs"></script>
+</html>
